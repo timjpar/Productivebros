@@ -1,4 +1,4 @@
-# Troals
+# Productivebros
 
 Weekly goals you set, share and review with friends or colleagues. Works in the browser and installs to a phone's home screen.
 
