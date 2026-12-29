@@ -15,7 +15,7 @@ const sample = [
   { title: "Send the proposal", category: "Work", done: true },
   { title: "Run three times", category: "Fitness", done: true },
   { title: "Ship the landing page", category: "Side project", done: false },
-].map((g, i) => ({ ...g, id: String(i), user_id: "", week: "" }));
+].map((g, i) => ({ ...g, id: String(i), user_id: "", week: "", optional: false }));
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getUser();
@@ -46,8 +46,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       left join users u on u.id = i.invited_by where i.email = $1
       and not exists (select 1 from memberships m where m.group_id = g.id and m.user_id = $2) order by i.created_at`, [user.email, user.id]),
   ]);
-  const progress = await Promise.all(groups.map(async (g) => (await q<{ total: number; done: number }>(
-    `select count(*)::int as total, (count(*) filter (where done))::int as done from goals
+  const progress = await Promise.all(groups.map(async (g) => (await q<{ any: number; total: number; done: number }>(
+    `select count(*)::int as any, (count(*) filter (where not optional))::int as total,
+     (count(*) filter (where done and not optional))::int as done from goals
      join memberships using (group_id, user_id) where group_id = $1 and week = $2`, [g.id, currentWeek(g.timezone)]))[0]));
 
   return (
@@ -65,12 +66,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </section>
         ))}
         {groups.map((g, i) => {
-          const { total, done } = progress[i];
+          const { any, total, done } = progress[i];
           return (
             <Link key={g.id} href={`/g/${g.id}`} className="card group">
               <h2>{g.name}</h2>
               <div className="bar" aria-hidden><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
-              <p className="soft">{g.people} {g.people === 1 ? "person" : "people"}, {total ? `${done} of ${total} goals done` : "no goals yet"} for {weekLabel(currentWeek(g.timezone))}</p>
+              <p className="soft">{g.people} {g.people === 1 ? "person" : "people"}, {total ? `${done} of ${total} goals done` : any ? "only optional goals" : "no goals yet"} for {weekLabel(currentWeek(g.timezone))}</p>
             </Link>
           );
         })}

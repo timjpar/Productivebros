@@ -41,4 +41,5 @@ create table if not exists goals (
   done boolean not null default false,
   created_at timestamptz not null default clock_timestamp()
 );
+alter table goals add column if not exists optional boolean not null default false;
 create index if not exists goals_board on goals(group_id, week, user_id);

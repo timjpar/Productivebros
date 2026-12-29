@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { q } from "@/lib/db";
 
 export type User = { id: string; name: string; email: string; image: string | null };
-export type Goal = { id: string; user_id: string; week: string; title: string; category: string; done: boolean };
+export type Goal = { id: string; user_id: string; week: string; title: string; category: string; done: boolean; optional: boolean };
 export type Member = { id: string; name: string; image: string | null; role: "owner" | "member"; goals_per_week: number };
 export type Group = { id: string; name: string; timezone: string; invite_code: string; role: "owner" | "member"; goals_per_week: number };
 
@@ -46,7 +46,7 @@ export const getMembers = (groupId: string, viewerId: string) =>
 
 export const getGoals = (groupId: string, weeks: string[]) =>
   q<Goal>(
-    `select id, user_id, week::text as week, title, category, done from goals
+    `select id, user_id, week::text as week, title, category, done, optional from goals
      where group_id = $1 and week = any($2::date[]) order by created_at, id`,
     [groupId, weeks],
   );

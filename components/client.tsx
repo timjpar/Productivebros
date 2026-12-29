@@ -37,6 +37,7 @@ function GoalForm({ group, week, goal, onClose }: { group: string; week: string;
   const [title, setTitle] = useState(goal?.title ?? "");
   const [cat, setCat] = useState(goal ? (isPreset(goal.category) ? goal.category : "custom") : "");
   const [custom, setCustom] = useState(goal && !isPreset(goal.category) ? goal.category : "");
+  const [optional, setOptional] = useState(goal?.optional ?? false);
   const [state, action, busy] = useActionState(async (prev: Result, f: FormData) => {
     const r = await saveGoal(prev, f);
     if (r?.ok) onClose();
@@ -48,7 +49,13 @@ function GoalForm({ group, week, goal, onClose }: { group: string; week: string;
       <input type="hidden" name="week" value={week} />
       {goal && <input type="hidden" name="id" value={goal.id} />}
       <label className="field">Goal
-        <input className="input" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} required autoFocus placeholder="Run three times" />
+        <textarea className="input" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} required autoFocus placeholder="Run three times"
+          rows={title.split("\n").length} onKeyDown={(e) => {
+            // Enter saves, Shift+Enter starts a new line.
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            if (!busy) e.currentTarget.form?.requestSubmit();
+          }} />
       </label>
       <fieldset className="chips">
         <legend>Category</legend>
@@ -64,6 +71,10 @@ function GoalForm({ group, week, goal, onClose }: { group: string; week: string;
           <input className="input" name="custom" value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={30} required placeholder="Guitar" />
         </label>
       )}
+      <label className="check">
+        <input type="checkbox" name="optional" checked={optional} onChange={(e) => setOptional(e.target.checked)} />
+        <span>Optional <span className="soft">(a bonus, not counted in your score)</span></span>
+      </label>
       <Message state={state} />
       <div className="row">
         <button className="btn main" disabled={busy}>{goal ? "Save goal" : "Add goal"}</button>
@@ -92,7 +103,7 @@ export function MyGoal({ goal, n }: { goal: Goal & { group: string }; n: number 
         onClick={() => start(async () => { setDone(!done); await toggleGoal(goal.group, goal.id, !done); })}>
         {done ? <Check /> : n}
       </button>
-      <div><p className="title">{goal.title}</p><Category name={goal.category} /></div>
+      <div><p className="title">{goal.title}</p><Category name={goal.category} optional={goal.optional} /></div>
       <button className="link" onClick={() => setEditing(true)} aria-label={`Edit: ${goal.title}`}>Edit</button>
     </li>
   );

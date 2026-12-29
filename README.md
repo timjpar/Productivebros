@@ -6,6 +6,7 @@ Live at https://productivebros.vercel.app. Every push to `main` deploys.
 - Groups you can add people to (link or email) and remove people from
 - 3 goals a week by default; each person can pick 1 to 10
 - Categories: Work, Fitness, Side project, Learning, Health, Money, Home, Relationships, Creative, or your own
+- Goals can be marked optional: they take a slot but don't count in the score
 - Everyone in a group sees everyone's goals; you can only change your own
 - Meeting mode: go person by person with a timer, last week next to this week
 - Google sign-in only

@@ -50,15 +50,19 @@ export default async function Board({ params, searchParams }: Props) {
       <div className="board">
         {members.map((m) => {
           const list = of(m.id, week);
-          const done = list.filter((g) => g.done).length;
+          // Optional goals take a slot but never count against anyone; finished ones show as a bonus.
+          const optional = list.filter((g) => g.optional);
+          const bonus = optional.filter((g) => g.done).length;
+          const done = list.filter((g) => g.done && !g.optional).length;
           const self = m.id === user.id;
-          const target = editable ? Math.max(m.goals_per_week, list.length) : list.length;
+          const target = (editable ? Math.max(m.goals_per_week, list.length) : list.length) - optional.length;
           return (
             <section key={m.id} className="card" aria-label={self ? "Your goals" : `${m.name}’s goals`}>
               <div className="who">
                 <Avatar name={m.name} image={m.image} />
                 <h2 className="grow">{self ? "You" : m.name}</h2>
                 {target > 0 && <span className={`score ${done === target ? "full" : ""}`}>{done} of {target}</span>}
+                {bonus > 0 && <span className="score full">+{bonus} optional</span>}
               </div>
               {self && (list.length > 0 || editable) ? (
                 <ol>

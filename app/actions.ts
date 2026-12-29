@@ -13,6 +13,9 @@ export type Result = { error?: string; ok?: string } | null;
 
 const text = (f: FormData, key: string, max: number) =>
   String(f.get(key) ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+/** Like text(), but keeps line breaks, with at most one blank line in a row. */
+const multiline = (f: FormData, key: string, max: number) =>
+  String(f.get(key) ?? "").replace(/\r\n?/g, "\n").replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max).trimEnd();
 const newCode = () => randomBytes(12).toString("base64url");
 const GONE = "You’re no longer in this group.";
 
@@ -181,17 +184,18 @@ export async function setGoalCount(_: Result, f: FormData): Promise<Result> {
 export async function saveGoal(_: Result, f: FormData): Promise<Result> {
   const a = await access(f);
   if (!a) return { error: GONE };
-  const title = text(f, "title", 140);
+  const title = multiline(f, "title", 140);
   const picked = text(f, "category", 30);
   const category = picked === "custom" ? text(f, "custom", 30) : picked;
+  const optional = f.get("optional") === "on";
   if (!title) return { error: "Write the goal first." };
   if (!category) return { error: picked === "custom" ? "Name your category." : "Pick a category." };
 
   const id = f.get("id");
   if (id) {
     if (!isUuid(id)) return { error: "That goal is gone." };
-    const rows = await q("update goals set title = $4, category = $5 where id = $1 and group_id = $2 and user_id = $3 returning id",
-      [id, a.group.id, a.user.id, title, category]);
+    const rows = await q("update goals set title = $4, category = $5, optional = $6 where id = $1 and group_id = $2 and user_id = $3 returning id",
+      [id, a.group.id, a.user.id, title, category, optional]);
     if (!rows.length) return { error: "That goal is gone." };
   } else {
     const week = f.get("week");
@@ -202,9 +206,9 @@ export async function saveGoal(_: Result, f: FormData): Promise<Result> {
         [a.group.id, a.user.id]);
       if (!m) return false;
       const { rowCount } = await c.query(
-        `insert into goals (group_id, user_id, week, title, category) select $1, $2, $3, $4, $5
+        `insert into goals (group_id, user_id, week, title, category, optional) select $1, $2, $3, $4, $5, $7
          where (select count(*) from goals where group_id = $1 and user_id = $2 and week = $3) < $6`,
-        [a.group.id, a.user.id, week, title, category, m.goals_per_week]);
+        [a.group.id, a.user.id, week, title, category, m.goals_per_week, optional]);
       return rowCount === 1;
     });
     if (!added) return { error: "Your week is full. Raise your weekly number to add more." };
@@ -239,8 +243,8 @@ export async function carryOver(f: FormData) {
       [a.group.id, a.user.id]);
     if (!m) return;
     await c.query(
-      `insert into goals (group_id, user_id, week, title, category)
-       select group_id, user_id, $3::date, title, category from goals old
+      `insert into goals (group_id, user_id, week, title, category, optional)
+       select group_id, user_id, $3::date, title, category, optional from goals old
        where group_id = $1 and user_id = $2 and week = $4 and not done
          and not exists (select 1 from goals n where n.group_id = $1 and n.user_id = $2 and n.week = $3 and n.title = old.title)
        order by created_at, id

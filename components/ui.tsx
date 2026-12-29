@@ -10,8 +10,10 @@ export function Avatar({ name, image }: { name: string; image: string | null }) 
     : <span className="avatar" aria-hidden>{[...name][0]?.toUpperCase()}</span>;
 }
 
-export const Category = ({ name }: { name: string }) =>
-  <span className="cat" style={{ "--c": `var(--${categoryKey(name)})` } as React.CSSProperties}>{name}</span>;
+export const Category = ({ name, optional }: { name: string; optional?: boolean }) => <>
+  <span className="cat" style={{ "--c": `var(--${categoryKey(name)})` } as React.CSSProperties}>{name}</span>
+  {optional && <span className="opt">Optional</span>}
+</>;
 
 export const Check = () =>
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m4 10.5 4 4 8-9" /></svg>;
