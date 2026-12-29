@@ -29,6 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <p className="lead soft">Start a group with friends or colleagues. Everyone sets their goals, everyone sees them, and you go through them together when you meet.</p>
           {sp.error && <p className="msg error" role="alert">Google sign-in didn’t finish. Try again.</p>}
           <GoogleButton next={safePath(sp.next)} />
+          <p className="soft"><Link href="/privacy">Privacy</Link></p>
         </div>
         <section className="card" aria-label="Example week">
           <div className="who"><h2 className="grow">An example week</h2><span className="score">2 of 3</span></div>
