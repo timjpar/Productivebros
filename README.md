@@ -1,6 +1,6 @@
 # Productivebros
 
-Weekly goals you set, share and review with friends or colleagues. Works in the browser and installs to a phone's home screen.
+Weekly goals you set, share and review with friends or colleagues. Works in the browser and installs to a phone or computer with the Download app button.
 Live at https://productivebros.vercel.app. Every push to `main` deploys.
 
 - Groups you can add people to (link or email) and remove people from

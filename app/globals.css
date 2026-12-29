@@ -47,6 +47,12 @@ label.field { display: grid; gap: .35rem; font-weight: 600; }
 .msg { font-size: .95rem; } .msg.error { color: var(--bad); } .msg.ok { color: var(--done); }
 .avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; flex: none; display: grid; place-items: center; object-fit: cover; background: var(--ink); color: var(--card); font-weight: 700; }
 
+/* Download */
+@media (display-mode: standalone) { .install { display: none; } }
+dialog.card { width: min(26rem, calc(100% - 2rem)); border: 0; color: var(--ink); }
+dialog.card::backdrop { background: rgb(0 0 0 / .5); }
+.steps { list-style: decimal; padding-left: 1.4rem; display: grid; gap: .5rem; }
+
 /* Landing */
 .hero { display: grid; gap: 2.5rem; align-items: center; padding: 2rem 0; }
 .hero h1 { font-size: clamp(2.5rem, 8vw, 4.25rem); line-height: 1; }

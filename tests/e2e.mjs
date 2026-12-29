@@ -35,7 +35,7 @@ async function addGoal(p, n, title, cat, custom) {
 try {
   const anon = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await anon.goto(BASE); await shot(anon, "landing");
-  assert.equal(await anon.getByRole("button").count(), 1);
+  assert.equal(await anon.getByRole("button", { name: /continue|sign/i }).count(), 1); assert.ok(await anon.getByRole("button", { name: "Download app" }).isVisible());
   let google = ""; await anon.route(/accounts\.google\.com/, (r) => { google = r.request().url(); r.abort(); });
   await anon.getByRole("button", { name: "Continue with Google" }).click();
   await anon.waitForTimeout(1500); assert.match(google, /accounts\.google\.com/); step("Google is the only sign-in, and it goes to Google");

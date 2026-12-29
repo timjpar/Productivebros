@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { acceptInvite, declineInvite } from "@/app/actions";
 import { CreateGroup } from "@/components/client";
+import { InstallButton } from "@/components/install";
 import { GoalList } from "@/components/goals";
 import { GoogleButton, Top } from "@/components/ui";
 import { APP_NAME } from "@/lib/brand";
@@ -28,7 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <h1>Three goals a week, and people who ask about them.</h1>
           <p className="lead soft">Start a group with friends or colleagues. Everyone sets their goals, everyone sees them, and you go through them together when you meet.</p>
           {sp.error && <p className="msg error" role="alert">Google sign-in didn’t finish. Try again.</p>}
-          <GoogleButton next={safePath(sp.next)} />
+          <div className="row"><GoogleButton next={safePath(sp.next)} /><InstallButton /></div>
           <p className="soft"><Link href="/privacy">Privacy</Link></p>
         </div>
         <section className="card" aria-label="Example week">
@@ -55,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <main className="wrap narrow">
       <Top />
       <div className="stack">
-        <h1>Your groups</h1>
+        <div className="row"><h1 className="grow">Your groups</h1><InstallButton /></div>
         {invites.map((i) => (
           <section key={i.id} className="card stack">
             <h2>{i.inviter ?? "Someone"} invited you to {i.name}</h2>
